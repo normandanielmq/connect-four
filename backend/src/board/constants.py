@@ -1,0 +1,3 @@
+ROWS = 6
+COLUMNS = 7
+EMPTY, BLUE, RED = 0, 1, 2

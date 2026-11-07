@@ -29,8 +29,8 @@ test and lets graders call it directly.
 
 - 6 rows by 7 columns, `board[row][col]`, row 0 at the top.
 - `0` empty, `1` blue (always moves first), `2` red.
-- Shape and value validation (422) happens in the request model, `schemas.BoardState`. The
-  rules live in `game.evaluate_board`, in this order: gravity (floating chips),
+- Shape and value validation (422) happens in the request model, `src/board/schemas.py`. The
+  rules live in `src/board/service.py`, in this order: gravity (floating chips),
   chip counts, win detection in four directions, winner and turn consistency, draw, and
   in progress.
 

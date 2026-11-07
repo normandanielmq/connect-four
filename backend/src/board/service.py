@@ -1,4 +1,5 @@
-from schemas import COLUMNS, ROWS, Draw, Impossible, InProgress, Won
+from src.board.constants import COLUMNS, ROWS
+from src.board.schemas import Draw, Impossible, InProgress, Won
 
 # Directions: horizontal, vertical and both diagonals
 DIRECTIONS = [(0, 1), (1, 0), (1, 1), (1, -1)]

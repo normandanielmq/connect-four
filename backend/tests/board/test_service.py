@@ -1,6 +1,6 @@
 import pytest
 
-from game import evaluate_board
+from src.board.service import evaluate_board
 
 EMPTY = "\n".join(["......."] * 6)
 

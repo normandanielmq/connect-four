@@ -7,20 +7,29 @@ description: Conventions for the Connect Four FastAPI backend in backend/. Use w
 
 ## Layout
 
-Today everything is in `backend/main.py`. When it grows, split it like this and keep the
-`main:app` import path, because graders run `uvicorn main:app --port 8080`:
+The backend follows the domain layout from
+https://github.com/zhanymkanov/fastapi-best-practices. Keep the root `main.py` shim, because
+graders run `uvicorn main:app --port 8080` from `backend/`:
 
 ```text
 backend/
-├── main.py          # FastAPI app and route handlers only (thin)
-├── game.py          # Pure board logic: no FastAPI imports, no I/O
-├── schemas.py       # Pydantic request/response models
-├── test_game.py     # Unit tests for game.py
-└── test_main.py     # HTTP tests through TestClient
+├── main.py              # shim: `from src.main import app`
+├── pytest.ini           # pythonpath = .
+├── src/
+│   ├── main.py          # creates the app, includes routers, /health
+│   └── board/           # one package per domain
+│       ├── router.py    # route handlers only (thin)
+│       ├── schemas.py   # Pydantic request/response models
+│       ├── service.py   # pure board logic: no FastAPI imports, no I/O
+│       └── constants.py # ROWS, COLUMNS, cell values
+└── tests/
+    ├── test_main.py     # HTTP tests through TestClient
+    └── board/test_service.py
 ```
 
-Route handlers parse input, call a pure function, and map the result to a response. Board rules
-belong in `game.py` so they can be tested without HTTP.
+Imports are absolute from `src` (for example `from src.board.service import evaluate_board`).
+Route handlers parse input, call a service function, and return the result. Board rules belong
+in `service.py` so they can be tested without HTTP. New domains get their own package.
 
 ## Routes
 

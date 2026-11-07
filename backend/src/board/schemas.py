@@ -2,7 +2,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-ROWS, COLUMNS = 6, 7
+from src.board.constants import COLUMNS, ROWS
 
 Cell = Annotated[int, Field(strict=True, ge=0, le=2)]
 Row = Annotated[list[Cell], Field(min_length=COLUMNS, max_length=COLUMNS)]
