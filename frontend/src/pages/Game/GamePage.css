@@ -1,0 +1,11 @@
+.game {
+    max-width: 560px;
+    margin: 40px auto;
+    padding: 20px;
+    text-align: center;
+}
+
+.reset {
+    margin-top: 20px;
+    padding: 10px 24px;
+}

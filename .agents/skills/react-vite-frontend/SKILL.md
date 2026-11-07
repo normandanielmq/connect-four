@@ -12,14 +12,26 @@ React 19, TypeScript (`strict`), Vite, Vitest with jsdom and Testing Library
 
 ## Layout
 
+Feature-based layout, following
+https://dev.to/pramod_boda/recommended-folder-structure-for-react-2025-48mc:
+
 ```text
 frontend/src/
-├── App.tsx                        # Composition and game flow
-├── components/                    # Presentational pieces (Board, Cell, StatusBar)
-├── hooks/useEvaluateBoardState.ts # The only place that calls the API
-├── game/                          # Pure helpers (createBoard, dropRow); no React
-└── *.test.tsx                     # Tests next to the code they cover
+├── App.tsx                          # renders the page
+├── pages/Game/                      # route-level view: GamePage.tsx, GamePage.css
+├── components/common/Button/        # shared, feature-agnostic UI
+├── features/game/
+│   ├── components/{Board,Cell,StatusBar}/   # Name.tsx, Name.css, index.ts
+│   ├── hooks/                       # useGame (flow), useEvaluateBoardState (loading/error)
+│   ├── services/evaluateBoardService.ts     # the only place that calls the API
+│   ├── utils/                       # pure helpers: board.ts, status.ts (no React)
+│   ├── types.ts                     # Evaluation etc., must match docs/api-spec.md
+│   └── index.ts                     # public exports of the feature
+└── *.test.ts(x)                     # next to the code they cover
 ```
+
+Split a component when it mixes concerns or exceeds roughly 80 lines. Import across features
+only through a feature's `index.ts`.
 
 ## Components and hooks
 
