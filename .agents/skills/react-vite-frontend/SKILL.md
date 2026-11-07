@@ -53,7 +53,9 @@ Tests should query by role and name, not by class.
 
 ## Styling
 
-Styles are plain CSS in `App.css`. Tailwind is not installed. If you adopt it, use Tailwind v4
+Styles are plain CSS. All colors, spacing, and radii are CSS custom properties defined in
+`src/styles/theme.css`; component CSS uses only `var(--...)` and prefers `rem` over `px`. Keep
+the palette muted and WCAG AA contrast. Tailwind is not installed. If you adopt it, use Tailwind v4
 with the `@tailwindcss/vite` plugin and migrate a whole component at a time; don't mix both
 systems in one component. Keep colors as CSS custom properties so the blue and red player
 colors are defined once.

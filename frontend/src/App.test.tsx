@@ -38,7 +38,8 @@ test("shows loading and blocks repeat clicks", async () => {
   render(<App />);
 
   await user.click(bottomLeft());
-  expect(await screen.findByText("Checking board...")).toBeInTheDocument();
+  expect(await screen.findByRole("status", { name: "Checking board" })).toBeInTheDocument();
+  expect(screen.getByText("Blue's turn")).toBeInTheDocument();
   expect(bottomLeft()).toBeDisabled();
   await user.click(bottomLeft());
   expect(spy).toHaveBeenCalledTimes(1);
@@ -46,6 +47,53 @@ test("shows loading and blocks repeat clicks", async () => {
   resolve(json({ status: "in_progress", next_player: 2 }));
   expect(await screen.findByText("Red's turn")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "Column 1, row 6, blue" })).toBeInTheDocument();
+});
+
+test("board is a labelled group", () => {
+  render(<App />);
+  expect(screen.getByRole("group", { name: /Game board/ })).toBeInTheDocument();
+});
+
+test("board is aria-busy only while loading", async () => {
+  let resolve!: (r: Response) => void;
+  vi.spyOn(globalThis, "fetch").mockReturnValue(
+    new Promise<Response>((r) => (resolve = r)),
+  );
+  const user = userEvent.setup();
+  render(<App />);
+  const board = screen.getByRole("group", { name: /Game board/ });
+  expect(board).toHaveAttribute("aria-busy", "false");
+  await user.click(bottomLeft());
+  expect(board).toHaveAttribute("aria-busy", "true");
+  resolve(json({ status: "in_progress", next_player: 2 }));
+  expect(await screen.findByText("Red's turn")).toBeInTheDocument();
+  expect(board).toHaveAttribute("aria-busy", "false");
+});
+
+test("the newly placed chip is animated dropping from the top", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    json({ status: "in_progress", next_player: 2 }),
+  );
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(bottomLeft());
+  const chip = await screen.findByRole("button", { name: "Column 1, row 6, blue" });
+  expect(chip).toHaveAttribute("data-dropping", "true");
+  expect(chip.style.getPropertyValue("--drop-rows")).toBe("6");
+  expect(document.querySelectorAll("[data-dropping]")).toHaveLength(1);
+});
+
+test("turn label updates only after the drop animation finishes", async () => {
+  vi.spyOn(globalThis, "fetch").mockResolvedValue(
+    json({ status: "in_progress", next_player: 2 }),
+  );
+  const user = userEvent.setup();
+  render(<App />);
+  await user.click(bottomLeft());
+  await screen.findByRole("button", { name: "Column 1, row 6, blue" });
+  expect(screen.getByText("Blue's turn")).toBeInTheDocument();
+  expect(screen.queryByText("Red's turn")).not.toBeInTheDocument();
+  expect(await screen.findByText("Red's turn")).toBeInTheDocument();
 });
 
 test("impossible status ends the game and shows the reason", async () => {

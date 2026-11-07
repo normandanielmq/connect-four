@@ -29,9 +29,9 @@ test("placeChip does not mutate the input", () => {
 });
 
 test("status messages", () => {
-  expect(getStatusMessage(null, false, 1)).toBe("Blue's turn");
-  expect(getStatusMessage(null, true, 1)).toBe("Checking board...");
-  expect(getStatusMessage({ status: "draw" }, false, 1)).toBe("It's a draw");
+  expect(getStatusMessage(null, 1)).toBe("Blue's turn");
+  expect(getStatusMessage(null, 2)).toBe("Red's turn");
+  expect(getStatusMessage({ status: "draw" }, 1)).toBe("It's a draw");
   expect(isGameOver({ status: "in_progress", next_player: 2 })).toBe(false);
   expect(isGameOver({ status: "draw" })).toBe(true);
 });

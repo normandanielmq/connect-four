@@ -1,20 +1,74 @@
 .cell {
-    width: 100%;
-    border-radius: 50%;
-    border: 2px solid transparent;
-    background: gray;
-    cursor: pointer;
-    aspect-ratio: 1 / 1;
+  position: relative;
+  width: 100%;
+  padding: 0;
+  border-radius: var(--radius-full);
+  border: var(--border-thin) solid transparent;
+  background: var(--color-slot);
+  cursor: pointer;
+  aspect-ratio: 1 / 1;
+  /* No background transition: when the drop chip hands over to the cell's own
+     background on the next move, a fade would show as a blink. */
+}
+
+.cell:disabled {
+  cursor: not-allowed;
 }
 
 .cell.blue {
-    background-color: blue;
+  background-color: var(--color-player-1);
 }
 
 .cell.red {
-    background-color: red;
+  background-color: var(--color-player-2);
 }
 
 .cell.winning {
-    border: 4px solid limegreen;
+  border: var(--border-thick) solid var(--color-win);
+}
+
+.cell.winning::after {
+  content: "";
+  position: absolute;
+  inset: 30%;
+  border-radius: var(--radius-full);
+  background: var(--color-win);
+}
+
+/* The slot stays put and empty-looking; a chip pseudo-element falls into it. */
+.cell[data-dropping] {
+  z-index: 1;
+  background-color: var(--color-slot);
+}
+
+.cell[data-dropping]::before {
+  content: "";
+  position: absolute;
+  inset: calc(-1 * var(--border-thin));
+  border-radius: var(--radius-full);
+  background-color: var(--color-player-1);
+  animation: chip-drop var(--drop-duration) cubic-bezier(0.5, 0, 0.9, 0.6) both;
+}
+
+.cell.red[data-dropping]::before {
+  background-color: var(--color-player-2);
+}
+
+.cell.winning[data-dropping]::before {
+  inset: calc(-1 * var(--border-thick));
+}
+
+@keyframes chip-drop {
+  from {
+    transform: translateY(calc(var(--drop-rows) * -1 * (100% + var(--space-2))));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell[data-dropping]::before {
+    animation: none;
+  }
 }

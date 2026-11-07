@@ -7,10 +7,8 @@ export const isGameOver = (result: Evaluation | null) =>
 
 export const getStatusMessage = (
   result: Evaluation | null,
-  loading: boolean,
   currentPlayer: Player,
 ): string => {
-  if (loading) return "Checking board...";
   switch (result?.status) {
     case "won":
       return `${playerName(result.winner)} wins!`;
