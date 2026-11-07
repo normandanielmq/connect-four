@@ -1,0 +1,43 @@
+# Local development: FastAPI with reload on :8080, Vite with HMR on :5173.
+# Usage: docker compose up    then open http://localhost:5173
+services:
+  backend:
+    image: python:3.13-slim
+    working_dir: /app
+    volumes:
+      - ./backend:/app
+      - backend-venv:/venv
+    environment:
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    command: >
+      sh -c "python -m venv /venv &&
+             /venv/bin/pip install -q -r requirements.txt &&
+             /venv/bin/uvicorn main:app --host 0.0.0.0 --port 8080 --reload"
+    # The frontend shares this network namespace, so both ports are published here.
+    ports:
+      - "8080:8080"
+      - "5173:5173"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 30s
+
+  frontend:
+    image: node:22-alpine
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+      - frontend-node-modules:/app/node_modules
+    # vite.config.ts proxies the API to localhost:8080, which only resolves to the backend
+    # when the containers share a network namespace.
+    network_mode: "service:backend"
+    command: sh -c "npm ci && npm run dev -- --host 0.0.0.0"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  backend-venv:
+  frontend-node-modules:
