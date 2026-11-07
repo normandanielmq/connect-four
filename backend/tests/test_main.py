@@ -51,3 +51,29 @@ def test_floating_chip_is_impossible() -> None:
 def test_empty_board_in_progress() -> None:
     response = client.post("/evaluate_board_state", json={"board": EMPTY})
     assert response.json() == {"status": "in_progress", "next_player": 1}
+
+
+def test_win_serializes_winning_cells_as_pairs() -> None:
+    board = [row[:] for row in EMPTY]
+    board[5][:4] = [1, 1, 1, 1]
+    board[4][:3] = [2, 2, 2]
+    response = client.post("/evaluate_board_state", json={"board": board})
+    assert response.status_code == 200
+    assert response.json() == {
+        "status": "won",
+        "winner": 1,
+        "winning_cells": [[5, 0], [5, 1], [5, 2], [5, 3]],
+    }
+
+
+def test_full_board_is_draw() -> None:
+    rows = ["BBRBRBR", "RBRBRBR", "BRBRBRB", "BRBRBRB", "RBRBRBR", "RBRBRBR"]
+    board = [[1 if ch == "B" else 2 for ch in row] for row in rows]
+    response = client.post("/evaluate_board_state", json={"board": board})
+    assert response.json() == {"status": "draw"}
+
+
+def test_root_shim_exposes_the_app() -> None:
+    import main
+
+    assert main.app is app

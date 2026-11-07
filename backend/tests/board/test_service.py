@@ -77,6 +77,14 @@ def test_draw() -> None:
     assert evaluate_board(board(text)).status == "draw"
 
 
+def test_win_on_a_full_board_is_not_a_draw() -> None:
+    text = "BBBRBBB\nBRBBRRB\nRBRRBBR\nRRBBRRR\nBRBRBBB\nRRRRBRR"
+    result = evaluate_board(board(text))
+    assert result.status == "won"
+    assert result.winner == 2
+    assert result.winning_cells == [(5, 0), (5, 1), (5, 2), (5, 3)]
+
+
 @pytest.mark.parametrize(
     "text,reason",
     [
@@ -84,6 +92,7 @@ def test_draw() -> None:
         (".......\n.......\n.......\n.......\n.......\nBB.....", "Invalid turn counts"),
         (".......\n.......\n.......\n.......\nRRRR...\nBBBB...", "Both players win"),
         (".......\n.......\n.......\n.......\nRRR....\nBBBBR..", "Invalid winner turn count"),
+        (".......\n.......\nR......\nRB.....\nRB.....\nRBBB...", "Invalid winner turn count"),
     ],
 )
 def test_impossible(text: str, reason: str) -> None:

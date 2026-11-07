@@ -40,7 +40,8 @@ test and lets graders call it directly.
   `.agents/skills/*/SKILL.md` and is loaded only for the area being changed.
 - `docs/api-spec.md` is the source of truth for the HTTP contract.
 - CI (`.github/workflows/ci.yml`) runs backend tests on Python 3.10 and 3.13 and the frontend
-  tests and type-checked build on Node 22.
+  tests and type-checked build on Node 22. Both test jobs fail below 80% coverage; see
+  `docs/test-coverage.md`.
 - `docker-compose.yml` runs both dev servers with live reload. The frontend container shares the
   backend's network namespace so the existing `localhost:8080` proxy target works unchanged.
 

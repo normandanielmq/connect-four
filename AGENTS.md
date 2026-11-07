@@ -34,11 +34,13 @@ cd backend && python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn main:app --port 8080       # serve
 pytest                             # test
+pytest --cov                       # test + coverage, fails under 80%
 
 # Frontend (Node 20+)
 cd frontend && npm install
 npm run dev                        # http://localhost:5173, proxies the API to :8080
 npm test                           # Vitest
+npm run test:coverage              # Vitest + coverage, fails under 80%
 npm run build                      # type-check + production build
 
 # Both, in containers
