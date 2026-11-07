@@ -273,28 +273,23 @@ automatically.
 
 Questions? Reply to the email we sent you.
 
-## Stage 2: what I changed and why
+## Stage 2
 
-I used Cursor to fix the bugs listed in `docs/architecture.md`, then restructured and hardened
-the project. Each fix started with a failing test.
+I used Cursor for Stage 2. Stage 1 had real bugs, so I spent the time on correctness, structure,
+and tests rather than new features. Transcripts are in `ai-transcripts/`; further ideas are in
+`NEXT_STEPS.md`.
 
-- **Backend bugs:** `/health` now returns `"ok"`. Impossible boards return a consistent
-  `"impossible"` status and the exact `reason` strings from `docs/api-spec.md` (the floating-chip
-  case was misspelled). Board shape and cell values are validated by the Pydantic model, and debug
-  `print` calls are gone. Why: the API contract is what graders and the UI rely on.
-- **Backend structure:** a domain-based `src/board/` package (`router`, `schemas`, `service`,
-  `constants`) with a thin root `main.py`, so `uvicorn main:app` still works. Why: game rules are
-  now separate from request handling and can be unit-tested without HTTP.
-- **Frontend bugs:** "Checking board..." now shows and blocks double clicks, the `impossible`
-  status ends the game, API errors are readable instead of raw JSON, and the invalid CSS is fixed.
-  Cells have `aria-label`s and status text is announced to screen readers.
-- **Frontend structure:** a feature-based layout (`pages/`, `components/common/`,
-  `features/game/`) with the large `App` split into `Board`, `Cell`, `StatusBar`, and `Button`,
-  plus a `useGame` hook and an API service. Why: smaller, reusable, testable pieces.
-- **UI polish:** a muted light/dark theme, a chip-drop animation, and a loading spinner.
-- **Quality gates:** backend and frontend tests enforce 80% coverage locally and in CI (see
-  `docs/test-coverage.md`).
-- **Agent context:** `AGENTS.md`, per-area skills in `.agents/skills/`, `docs/`, CI, and
-  `docker-compose.yml`.
-
-Remaining ideas are in `NEXT_STEPS.md`. AI session transcripts are in `ai-transcripts/`.
+- **Agent context first.** `AGENTS.md`, per-area skills, `docs/api-spec.md`, and
+  `docs/architecture.md` gave the agent a written contract and a known-issue list, so fixes
+  targeted a spec instead of guessing.
+- **Backend.** `/health` returns `"ok"`; impossible boards use a consistent `"impossible"` status
+  and the exact reasons from the API spec (the floating-chip case was misspelled). Shape and cell
+  validation moved into the Pydantic model (`422`). Rules live in `src/board/service.py`, separate
+  from the route handler, while `uvicorn main:app --port 8080` still works.
+- **Frontend.** Loading state and double-click blocking, ending play on `impossible`, readable
+  API errors, accessible cell labels and live status, then a feature-based layout
+  (`features/game` with components, hooks, service, and pure utils). UI polish: muted theme,
+  chip-drop animation, and a spinner.
+- **Tests and CI.** Suites cover every status and win direction; both report 100% coverage and
+  fail under 80% locally and in GitHub Actions (`pytest --cov`, `npm run test:coverage`). See
+  `docs/test-coverage.md`. `docker compose up` runs both apps.
