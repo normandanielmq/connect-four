@@ -3,8 +3,7 @@
 Base URL in development: `http://localhost:8080`. The frontend reaches it through the Vite proxy
 with relative URLs. Interactive docs: `http://localhost:8080/docs` (OpenAPI at `/openapi.json`).
 
-This is the target contract. Where the current code differs, see *Known issues* in
-`architecture.md`.
+This is the contract the code implements.
 
 ## `GET /health`
 
@@ -83,11 +82,18 @@ All `200` responses have a `status` field that tells the client which other fiel
 non-integer cells, or values outside `0..2`.
 
 ```json
-{ "detail": "Board must be 6x7" }
+{
+  "detail": [
+    {
+      "type": "too_short",
+      "loc": ["body", "board"],
+      "msg": "List should have at least 6 items after validation, not 5"
+    }
+  ]
+}
 ```
 
-Pydantic type errors use FastAPI's default list format:
-`{ "detail": [{ "type": "...", "loc": [...], "msg": "..." }] }`. Clients should display
+Validation errors use FastAPI's default list format. Clients should display
 `detail` as text when it is a string and fall back to a generic message otherwise.
 
 ### TypeScript type

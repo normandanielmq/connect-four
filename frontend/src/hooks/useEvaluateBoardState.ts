@@ -1,12 +1,10 @@
 import { useState } from 'react'
 
-type Evaluation = {
-    status: "imposible" | "in_progress" | "won" | "draw";
-    next_player: 1 | 2;
-    winner?: 1 | 2;
-    winning_cells?: [number, number][]
-    reason?: string;
-}
+export type Evaluation =
+    | { status: "in_progress"; next_player: 1 | 2 }
+    | { status: "won"; winner: 1 | 2; winning_cells: [number, number][] }
+    | { status: "draw" }
+    | { status: "impossible"; reason: string };
 
 export const useEvaluateBoardState = () => {
     const [loading, setLoading] = useState(false)
@@ -14,7 +12,7 @@ export const useEvaluateBoardState = () => {
     const [result, setResult] = useState<Evaluation | null>(null)
 
     const evaluateBoard = async (board: number[][]) => {
-        setLoading(false)
+        setLoading(true)
         setError(null);
         setResult(null);
 
@@ -26,18 +24,27 @@ export const useEvaluateBoardState = () => {
                     body: JSON.stringify({ board }),
                     headers: {
                         "Content-Type": "application/json",
-                    },                    
+                    },
                 }
             )
             if (!response.ok) {
-                throw new Error(await response.text())
+                const body = await response.json().catch(() => null)
+                throw new Error(
+                    typeof body?.detail === "string"
+                        ? body.detail
+                        : "The server rejected the board."
+                )
             }
 
             const evaluation: Evaluation = await response.json();
             setResult(evaluation)
             return evaluation
         } catch (error) {
-            setError(error instanceof Error ? error.message : "Request failed")
+            if (error instanceof TypeError) {
+                setError("Could not reach the server.")
+            } else {
+                setError(error instanceof Error ? error.message : "Request failed")
+            }
             return null;
         } finally {
             setLoading(false)

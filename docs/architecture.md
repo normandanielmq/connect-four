@@ -29,7 +29,8 @@ test and lets graders call it directly.
 
 - 6 rows by 7 columns, `board[row][col]`, row 0 at the top.
 - `0` empty, `1` blue (always moves first), `2` red.
-- Evaluation order in the backend: shape and value validation (422), gravity (floating chips),
+- Shape and value validation (422) happens in the request model, `schemas.BoardState`. The
+  rules live in `game.evaluate_board`, in this order: gravity (floating chips),
   chip counts, win detection in four directions, winner and turn consistency, draw, and
   in progress.
 
@@ -45,15 +46,4 @@ test and lets graders call it directly.
 
 ## Known issues
 
-Found when this document was written. Remove each entry when it is fixed.
-
-| Area | Issue |
-|---|---|
-| Backend | `/health` returns `"ok!"`, but `test_main.py` expects `"ok"`, so `pytest` fails. |
-| Backend | The floating-chip case returns `status: "imposible"` (misspelled). Other impossible cases use `"impossible"`. |
-| Backend | Wrong board shape and out-of-range values are checked in the handler instead of the Pydantic model. Debug `print` calls are left in. |
-| Backend | Game logic lives in the route handler, and only `/health` is tested. |
-| Frontend | `useEvaluateBoardState` sets `loading` to `false` at the start of a request, so the "Checking board..." state never shows and double clicks are not blocked. |
-| Frontend | `gameOver` checks `"impossible"`, but the message branch and the `Evaluation` type use `"imposible"`, so the misspelled backend status never ends the game. |
-| Frontend | Error responses show the raw JSON body. `.error { color: "red" }` is invalid CSS (quoted value). |
-| Frontend | Board cells have no accessible labels, and turn and result text is not announced to screen readers. |
+None known.

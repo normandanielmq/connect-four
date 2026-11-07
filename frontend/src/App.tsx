@@ -10,7 +10,8 @@ export default function App() {
   const [currentPlayer, setCurrentPlayer] = useState<1 | 2>(1);
   const { evaluateBoard, loading, result, error } = useEvaluateBoardState();
 
-  const gameOver = ["won", "draw", "impossible"].includes(result?.status || '')
+  const gameOver = result !== null && result.status !== "in_progress"
+  const winningCells = result?.status === "won" ? result.winning_cells : []
   const playerName = (player: number) => player === 1 ? "Blue" : "Red"
 
 
@@ -18,11 +19,11 @@ export default function App() {
   if (loading) {
     message = "Checking board..."
   } else if (result?.status === "won") {
-    message = `${playerName(result.winner!)} wins!`
+    message = `${playerName(result.winner)} wins!`
   } else if (result?.status === 'draw') {
     message = "It's a draw"
-  } else if (result?.status === "imposible") {
-    message = result?.reason ?? "Impossible board"
+  } else if (result?.status === "impossible") {
+    message = result.reason
   }
 
   const dropChip = async (columnIndex: number) => {
@@ -46,7 +47,7 @@ export default function App() {
 
     setBoard(nextBoard)
 
-    if (evaluation.next_player) {
+    if (evaluation.status === "in_progress") {
       setCurrentPlayer(evaluation.next_player)
     }
   }
@@ -63,13 +64,13 @@ export default function App() {
   return (
     <main className="game">
       <h1>Connect Four</h1>
-      <p>{message}</p>
-      {error && <p className="error">{error}</p>}
+      <p aria-live="polite">{message}</p>
+      {error && <p className="error" role="alert">{error}</p>}
     
       <div className="board">
         {board.map((row, rowIndex) =>
           row.map((cell, columnIndex) => {
-            const winningCell = result?.winning_cells?.some(
+            const winningCell = winningCells.some(
               ([winningRow, winningColumn]) => 
                 winningRow === rowIndex &&
                 winningColumn === columnIndex
@@ -88,6 +89,9 @@ export default function App() {
               <button
                 key={`${rowIndex}-${columnIndex}`}
                 className={className}
+                aria-label={`Column ${columnIndex + 1}, row ${rowIndex + 1}, ${
+                  cell === 1 ? "blue" : cell === 2 ? "red" : "empty"
+                }${winningCell ? ", winning" : ""}`}
                 disabled={
                   loading ||
                   gameOver ||
