@@ -272,3 +272,29 @@ submissions to your application, and your Zoom recording is attached to your app
 automatically.
 
 Questions? Reply to the email we sent you.
+
+## Stage 2: what I changed and why
+
+I used Cursor to fix the bugs listed in `docs/architecture.md`, then restructured and hardened
+the project. Each fix started with a failing test.
+
+- **Backend bugs:** `/health` now returns `"ok"`. Impossible boards return a consistent
+  `"impossible"` status and the exact `reason` strings from `docs/api-spec.md` (the floating-chip
+  case was misspelled). Board shape and cell values are validated by the Pydantic model, and debug
+  `print` calls are gone. Why: the API contract is what graders and the UI rely on.
+- **Backend structure:** a domain-based `src/board/` package (`router`, `schemas`, `service`,
+  `constants`) with a thin root `main.py`, so `uvicorn main:app` still works. Why: game rules are
+  now separate from request handling and can be unit-tested without HTTP.
+- **Frontend bugs:** "Checking board..." now shows and blocks double clicks, the `impossible`
+  status ends the game, API errors are readable instead of raw JSON, and the invalid CSS is fixed.
+  Cells have `aria-label`s and status text is announced to screen readers.
+- **Frontend structure:** a feature-based layout (`pages/`, `components/common/`,
+  `features/game/`) with the large `App` split into `Board`, `Cell`, `StatusBar`, and `Button`,
+  plus a `useGame` hook and an API service. Why: smaller, reusable, testable pieces.
+- **UI polish:** a muted light/dark theme, a chip-drop animation, and a loading spinner.
+- **Quality gates:** backend and frontend tests enforce 80% coverage locally and in CI (see
+  `docs/test-coverage.md`).
+- **Agent context:** `AGENTS.md`, per-area skills in `.agents/skills/`, `docs/`, CI, and
+  `docker-compose.yml`.
+
+Remaining ideas are in `NEXT_STEPS.md`. AI session transcripts are in `ai-transcripts/`.
